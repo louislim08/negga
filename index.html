@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keuangan Kelompok</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #1e293b;
+}
+
+header p {
+    color: #64748b;
+    margin-top: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.card p {
+    color: #64748b;
+}
+
+.card h2 {
+    margin-top: 12px;
+    color: #2563eb;
+}
+
+.form-box, .table-box {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+input, select, button {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    margin-top: 12px;
+    width: 100%;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    border: none;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.masuk {
+    color: green;
+}
+
+.keluar {
+    color: red;
+}
+
+.hapus {
+    background: #ef4444;
+    padding: 7px;
+    width: auto;
+    margin: 0;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .table-box {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 550px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Keuangan Kelompok</h1>
+    <p>Kelola pemasukan dan pengeluaran kelompok dengan mudah.</p>
+</header>
+
+<div class="cards">
+    <div class="card">
+        <p>Total Saldo</p>
+        <h2 id="saldo">Rp0</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Pemasukan</p>
+        <h2 id="pemasukan">Rp0</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Pengeluaran</p>
+        <h2 id="pengeluaran">Rp0</h2>
+    </div>
+</div>
+
+<div class="form-box">
+    <h3>Tambah Transaksi</h3>
+
+    <input type="text" id="keterangan"
+    placeholder="Keterangan transaksi">
+
+    <input type="number" id="jumlah"
+    placeholder="Jumlah uang">
+
+    <select id="jenis">
+        <option value="masuk">Pemasukan</option>
+        <option value="keluar">Pengeluaran</option>
+    </select>
+
+    <button onclick="tambahTransaksi()">
+        Simpan Transaksi
+    </button>
+</div>
+
+<div class="table-box">
+    <h3>Riwayat Transaksi</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Keterangan</th>
+                <th>Jenis</th>
+                <th>Jumlah</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+
+        <tbody id="riwayat"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+let transaksi = JSON.parse(
+    localStorage.getItem("transaksi")
+) || [];
+
+function rupiah(angka) {
+    return "Rp" + angka.toLocaleString("id-ID");
+}
+
+function tampilkan() {
+    let masuk = 0;
+    let keluar = 0;
+
+    let tabel = document.getElementById("riwayat");
+    tabel.innerHTML = "";
+
+    transaksi.forEach((data, index) => {
+
+        if (data.jenis === "masuk") {
+            masuk += data.jumlah;
+        } else {
+            keluar += data.jumlah;
+        }
+
+        tabel.innerHTML += `
+        <tr>
+            <td>${data.keterangan}</td>
+            <td class="${data.jenis}">
+                ${data.jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}
+            </td>
+            <td>${rupiah(data.jumlah)}</td>
+            <td>
+                <button class="hapus"
+                onclick="hapusTransaksi(${index})">
+                Hapus
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("saldo").innerText =
+        rupiah(masuk - keluar);
+
+    document.getElementById("pemasukan").innerText =
+        rupiah(masuk);
+
+    document.getElementById("pengeluaran").innerText =
+        rupiah(keluar);
+
+    localStorage.setItem(
+        "transaksi", JSON.stringify(transaksi)
+    );
+}
+
+function tambahTransaksi() {
+    let keterangan = document.getElementById("keterangan").value.trim();
+    let jumlah = Number(document.getElementById("jumlah").value);
+    let jenis = document.getElementById("jenis").value;
+
+    if (!keterangan || !Number.isFinite(jumlah) || jumlah <= 0) {
+        alert("Masukkan keterangan dan jumlah uang yang valid!");
+        return;
+    }
+
+    transaksi.push({
+        keterangan: keterangan,
+        jumlah: jumlah,
+        jenis: jenis
+    });
+
+    document.getElementById("keterangan").value = "";
+    document.getElementById("jumlah").value = "";
+
+    tampilkan();
+}
+
+function hapusTransaksi(index) {
+    if (confirm("Hapus transaksi ini?")) {
+        transaksi.splice(index, 1);
+        tampilkan();
+    }
+}
+
+tampilkan();
+</script>
+
+</body>
+</html>
