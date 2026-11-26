@@ -209,7 +209,7 @@ th {
 
   async function tampilkan() {
     const { data, error } = await supabaseClient
-      .from("Transaksi1")
+      .from("Transaksi")
       .select("*")
       .order("id", { ascending: false });
 
@@ -262,7 +262,7 @@ th {
     }
 
     const { error } = await supabaseClient
-      .from("Transaksi1")
+      .from("Transaksi")
       .insert([
         {
           title: keterangan,
@@ -285,7 +285,7 @@ th {
   async function hapusTransaksi(id) {
     if (confirm("Hapus transaksi ini?")) {
       const { error } = await supabaseClient
-        .from("Transaksi1")
+        .from("Transaksi")
         .delete()
         .eq("id", id);
 
